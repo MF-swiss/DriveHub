@@ -1,5 +1,12 @@
 package ch.m223.drivehub.service;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import ch.m223.drivehub.dto.BookingDTO;
 import ch.m223.drivehub.dto.BookingFormDTO;
 import ch.m223.drivehub.dto.CarDTO;
@@ -16,11 +23,6 @@ import ch.m223.drivehub.model.CarBooking;
 import ch.m223.drivehub.repository.AppUserRepository;
 import ch.m223.drivehub.repository.CarBookingRepository;
 import ch.m223.drivehub.repository.CarRepository;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
@@ -104,7 +106,7 @@ public class BookingService {
         CarDTO carDTO = new CarDTO(car.getId(), car.getMake(), car.getModel(), car.getLicensePlate(),
                 car.getMileage(), car.isActive(), car.getVersion());
         return new BookingDTO(booking.getId(), carDTO, booking.getScheduledStart(), booking.getScheduledEnd(),
-                booking.getStatus().name());
+                booking.getStatus().name(), booking.getDriver().getUsername());
     }
 
     private TripDTO toTripDTO(CarBooking booking) {
@@ -113,5 +115,10 @@ public class BookingService {
         return new TripDTO(booking.getId(), booking.getDriver().getUsername(), car.getMake(), car.getModel(),
                 car.getLicensePlate(), trip.getRecordedAt(),
                 trip.getStartMileage(), trip.getEndMileage(), trip.getDistanceKm());
+    }
+    @Transactional(readOnly = true)
+    public List<BookingDTO> getAllBookings() {
+        return bookingRepository.findAllByOrderByScheduledStartDesc().stream()
+                .map(this::toDTO).toList();
     }
 }

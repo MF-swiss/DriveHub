@@ -1,15 +1,17 @@
 package ch.m223.drivehub.repository;
 
-import ch.m223.drivehub.dto.DriverRankingDTO;
-import ch.m223.drivehub.model.CarBooking;
-import jakarta.persistence.LockModeType;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+
+import ch.m223.drivehub.dto.DriverRankingDTO;
+import ch.m223.drivehub.model.CarBooking;
+import jakarta.persistence.LockModeType;
 
 public interface CarBookingRepository extends JpaRepository<CarBooking, Long> {
 
@@ -25,6 +27,8 @@ public interface CarBookingRepository extends JpaRepository<CarBooking, Long> {
             @Param("start") LocalDateTime start);
 
     List<CarBooking> findByDriverUsernameOrderByScheduledStartDesc(String username);
+    
+    List<CarBooking> findAllByOrderByScheduledStartDesc();
 
     @Query("""
             select b from CarBooking b

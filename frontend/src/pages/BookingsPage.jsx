@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { apiFetch } from "../api";
+import { useAuth } from "../auth/useAuth";
 
 function localDateTime(hoursFromNow) {
   const date = new Date(Date.now() + hoursFromNow * 60 * 60 * 1000);
@@ -24,6 +25,20 @@ function BookingsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [loading, setLoading] = useState(true);
+  const { auth } = useAuth();
+  const isAdmin = auth?.role === "ADMIN";
+  const [allBookings, setAllBookings] = useState([]);
+
+  const loadAllBookings = useCallback(async () => {
+    if (!isAdmin) return;
+    const response = await apiFetch("/bookings/all");
+    if (!response.ok) throw new Error(await responseMessage(response));
+    setAllBookings(await response.json());
+  }, [isAdmin]);
+
+  useEffect(() => {
+    loadAllBookings().catch((err) => setError(err.message));
+  }, [loadAllBookings]);
 
   const loadData = useCallback(async () => {
     const [carsResponse, bookingsResponse] = await Promise.all([
@@ -37,7 +52,8 @@ function BookingsPage() {
     setBookings(await bookingsResponse.json());
     setCarId((current) => current || String(availableCars[0]?.id || ""));
     setLoading(false);
-  }, []);
+    await loadAllBookings();
+  }, [loadAllBookings]);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,6 +198,26 @@ function BookingsPage() {
           </ul>
         )}
       </section>
+            {isAdmin && (
+        <section>
+          <h2>Alle Buchungen</h2>
+          {allBookings.length === 0 ? (
+            <p className="empty">Es gibt noch keine Buchungen.</p>
+          ) : (
+            <ul className="list">
+              {allBookings.map((booking) => (
+                <li key={booking.id}>
+                  <span className="title">
+                    <strong>{booking.driverUsername} · {booking.car.make} {booking.car.model}</strong>
+                    <small>{booking.car.licensePlate} · {new Date(booking.scheduledStart).toLocaleString("de-CH")} – {new Date(booking.scheduledEnd).toLocaleString("de-CH")}</small>
+                  </span>
+                  <span className="badge">{booking.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
 
       {finishing && (
         <section>

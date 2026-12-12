@@ -7,5 +7,6 @@ public record BookingDTO(
         CarDTO car,
         LocalDateTime scheduledStart,
         LocalDateTime scheduledEnd,
-        String status) {
+        String status,
+        String driverUsername) {
 }
