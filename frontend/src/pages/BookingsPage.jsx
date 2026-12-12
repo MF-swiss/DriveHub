@@ -142,6 +142,19 @@ function BookingsPage() {
     }
   }
 
+  async function cancelBooking(booking) {
+  setError("");
+  setNotice("");
+  try {
+    const response = await apiFetch(`/bookings/${booking.id}/cancel`, { method: "POST" });
+      if (!response.ok) throw new Error(await responseMessage(response));
+      setNotice("Buchung wurde storniert.");
+      await loadData();
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   return (
     <>
       <section>
@@ -220,7 +233,11 @@ function BookingsPage() {
                     <strong>{booking.driver} · {booking.car.make} {booking.car.model}</strong>
                     <small>{booking.car.licensePlate} · {new Date(booking.scheduledStart).toLocaleString("de-CH")} – {new Date(booking.scheduledEnd).toLocaleString("de-CH")}</small>
                   </span>
-                  <span className="badge">{booking.status}</span>
+                  {booking.status === "BOOKED" ? (
+                    <button type="button" className="btn-ghost" onClick={() => cancelBooking(booking)}>
+                      Stornieren
+                    </button>
+                  ) : <span className="badge">{booking.status}</span>}
                 </li>
               ))}
             </ul>
