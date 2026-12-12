@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DriveHub – Projektdokumentation</title>
+  <style>
+    :root {
+      color: #17212b;
+      font: 11pt/1.48 "Aptos", "Segoe UI", Arial, sans-serif;
+      --blue: #145a78;
+      --pale: #eaf3f6;
+      --muted: #53636e;
+      --line: #cbd6dc;
+    }
+
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3 { color: var(--blue); line-height: 1.2; }
+    h1 { font-size: 27pt; margin: 0 0 18pt; }
+    h2 { font-size: 20pt; margin: 0 0 16pt; }
+    h3 { font-size: 13pt; margin: 18pt 0 6pt; }
+    p { margin: 0 0 9pt; }
+    ul, ol { margin: 5pt 0 12pt; padding-left: 22pt; }
+    li { margin: 0 0 5pt; }
+    code { font: 9.5pt Consolas, monospace; background: var(--pale); padding: 1px 3px; }
+    table { border-collapse: collapse; width: 100%; margin: 8pt 0 14pt; }
+    th, td { border: 1px solid var(--line); padding: 6pt 7pt; text-align: left; vertical-align: top; }
+    th { background: var(--pale); color: var(--blue); }
+    .cover {
+      min-height: 245mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 22mm;
+      background: linear-gradient(150deg, #f3f8fa 0%, #fff 62%);
+      border-left: 9mm solid var(--blue);
+    }
+    .cover .eyebrow { color: var(--muted); font-size: 12pt; letter-spacing: 2px; text-transform: uppercase; }
+    .cover h1 { font-size: 40pt; margin: 12pt 0; }
+    .cover .subtitle { color: var(--muted); font-size: 17pt; max-width: 125mm; }
+    .cover .meta { margin-top: 40pt; color: var(--muted); }
+    .toc { break-before: page; }
+    .toc ol { padding-left: 24pt; }
+    .toc a { color: inherit; text-decoration: none; display: flex; justify-content: space-between; gap: 12pt; }
+    .chapter { break-before: page; }
+    .lead { color: var(--muted); font-size: 12pt; margin-bottom: 18pt; }
+    .callout { background: var(--pale); border-left: 3px solid var(--blue); padding: 10pt 12pt; margin: 12pt 0; }
+    .diagram { border: 1px solid var(--line); padding: 7pt; margin: 12pt 0; }
+    .diagram svg { width: 100%; height: auto; display: block; }
+    .note { color: var(--muted); font-size: 9.5pt; }
+    a { color: var(--blue); }
+
+    @page {
+      size: A4;
+      margin: 18mm 18mm 20mm;
+      @bottom-right {
+        content: "DriveHub  ·  " counter(page);
+        color: #53636e;
+        font: 9pt "Segoe UI", Arial, sans-serif;
+      }
+    }
+
+    @media print {
+      .cover { min-height: 255mm; }
+      a { color: inherit; }
+      tr, .diagram, .callout { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="cover">
+    <p class="eyebrow">Modul 223 · Multi-User-Applikationen</p>
+    <h1>DriveHub</h1>
+    <p class="subtitle">Fahrzeugverwaltung, Buchungen und Fahrtenhistorie</p>
+    <p class="meta">Projektdokumentation<br>Stand: 12. Dezember 2026</p>
+  </header>
+
+  <nav class="toc" aria-label="Inhaltsverzeichnis">
+    <h2>Inhaltsverzeichnis</h2>
+    <ol>
+      <li><a href="#stories">User Stories <span>3</span></a></li>
+      <li><a href="#classes">Klassendiagramm <span>4</span></a></li>
+      <li><a href="#sequence">Sequenzdiagramm <span>5</span></a></li>
+      <li><a href="#security">Sicherheitskonzept <span>6</span></a></li>
+      <li><a href="#tests">Testspezifikation <span>7</span></a></li>
+      <li><a href="#ai">Hilfen und KI <span>8</span></a></li>
+    </ol>
+  </nav>
+
+  <main>
+    <section class="chapter" id="stories">
+      <h2>1. User Stories</h2>
+      <p class="lead">DriveHub verwaltet gemeinsam genutzte Fahrzeuge und ordnet
+        Buchungen sowie Fahrten der angemeldeten Person zu.</p>
+      <h3>Rollen</h3>
+      <ul>
+        <li><strong>Fahrer (DRIVER):</strong> aktive Fahrzeuge ansehen, buchen,
+          eigene Fahrten abschliessen, eigene Historie und Rangliste ansehen.</li>
+        <li><strong>Admin (ADMIN):</strong> zusätzlich Fahrzeuge erfassen,
+          bearbeiten, deaktivieren und wieder aktivieren.</li>
+      </ul>
+      <h3>Stories</h3>
+      <ol>
+        <li>Als Fahrer möchte ich mich registrieren und anmelden, damit
+          Buchungen und Fahrten meiner Identität zugeordnet werden.</li>
+        <li>Als Fahrer möchte ich aktive Fahrzeuge samt Kilometerstand ansehen
+          und ein Fahrzeug für einen freien zukünftigen Zeitraum buchen.</li>
+        <li>Als Fahrer möchte ich eine eigene Buchung abschliessen und
+          Kilometerstände erfassen, damit Fahrzeugstand und Fahrthistorie
+          gemeinsam aktualisiert werden.</li>
+        <li>Als Fahrer möchte ich nur meine eigenen Buchungen und Fahrten sehen,
+          damit andere Personen meine Daten nicht einsehen oder verändern.</li>
+        <li>Als Fahrer möchte ich eine nach gefahrenen Kilometern sortierte
+          Rangliste sehen.</li>
+        <li>Als Admin möchte ich Fahrzeuge verwalten, damit der gemeinsame
+          Fahrzeugbestand aktuell bleibt.</li>
+        <li>Als Admin möchte ich bei einer gleichzeitigen Änderung einen
+          Konflikt erhalten, statt fremde Änderungen zu überschreiben.</li>
+      </ol>
+      <div class="callout">
+        Die Registrierung vergibt die Rolle DRIVER ausschliesslich serverseitig.
+        Fahrzeugmutationen sind ADMIN vorbehalten.
+      </div>
+    </section>
+
+    <section class="chapter" id="classes">
+      <h2>2. Klassendiagramm</h2>
+      <p class="lead">AppUser und die fachlichen Entities Car und CarBooking
+        werden durch den eingebetteten TripRecord für abgeschlossene Fahrten
+        ergänzt.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 800 440" role="img" aria-label="DriveHub Klassendiagramm">
+          <defs>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#145a78"/>
+            </marker>
+          </defs>
+          <g fill="#eaf3f6" stroke="#145a78" stroke-width="2">
+            <rect x="30" y="40" width="205" height="118" rx="8"/>
+            <rect x="296" y="40" width="205" height="148" rx="8"/>
+            <rect x="560" y="40" width="205" height="148" rx="8"/>
+            <rect x="296" y="270" width="205" height="140" rx="8" stroke-dasharray="6 4"/>
+          </g>
+          <g font-family="Arial" fill="#17212b" font-size="16">
+            <text x="50" y="70" font-weight="bold">AppUser</text>
+            <text x="50" y="98">id, username</text>
+            <text x="50" y="122">passwordHash, role</text>
+            <text x="316" y="70" font-weight="bold">Car</text>
+            <text x="316" y="98">make, model</text>
+            <text x="316" y="122">licensePlate, mileage</text>
+            <text x="316" y="146">active, @Version</text>
+            <text x="580" y="70" font-weight="bold">CarBooking</text>
+            <text x="580" y="98">scheduledStart/End</text>
+            <text x="580" y="122">status</text>
+            <text x="580" y="146">driver, car</text>
+            <text x="316" y="300" font-weight="bold">TripRecord</text>
+            <text x="316" y="328">embedded value, not an Entity</text>
+            <text x="316" y="352">recordedAt</text>
+            <text x="316" y="376">startMileage, endMileage</text>
+          </g>
+          <g stroke="#145a78" stroke-width="2" fill="none" marker-end="url(#arrow)">
+            <path d="M501 100 L560 100"/>
+            <path d="M150 140 C280 230 520 230 620 150"/>
+            <path d="M640 188 C590 235 490 245 450 270"/>
+          </g>
+          <g font-family="Arial" fill="#53636e" font-size="13">
+            <text x="506" y="88">1</text><text x="541" y="88">*</text>
+            <text x="310" y="224">AppUser 1 : * CarBooking</text>
+            <text x="550" y="244">optional on completion</text>
+          </g>
+        </svg>
+      </div>
+      <p>Ein Fahrer besitzt Buchungen und Fahrten. Ein Fahrzeug kann über die
+        Zeit mehrfach gebucht und gefahren werden. Eine abgeschlossene Buchung
+        besitzt genau einen eingebetteten TripRecord. Die Version des Fahrzeugs
+        schützt gleichzeitige Admin-Änderungen.</p>
+    </section>
+
+    <section class="chapter" id="sequence">
+      <h2>3. Sequenzdiagramm: Fahrt abschliessen</h2>
+      <p class="lead">Fahrt, Buchungsstatus und Fahrzeugkilometer werden in
+        derselben Datenbanktransaktion geändert.</p>
+      <div class="diagram">
+        <svg viewBox="0 0 900 600" role="img" aria-label="Sequenzdiagramm Fahrtabschluss">
+          <defs>
+            <marker id="seqArrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+              <path d="M0,0 L0,6 L9,3 z" fill="#145a78"/>
+            </marker>
+          </defs>
+          <g font-family="Arial" font-size="14" text-anchor="middle">
+            <g fill="#eaf3f6" stroke="#145a78" stroke-width="1.5">
+              <rect x="20" y="20" width="145" height="44" rx="6"/>
+              <rect x="195" y="20" width="145" height="44" rx="6"/>
+              <rect x="370" y="20" width="145" height="44" rx="6"/>
+              <rect x="545" y="20" width="145" height="44" rx="6"/>
+              <rect x="720" y="20" width="155" height="44" rx="6"/>
+            </g>
+            <g fill="#17212b">
+              <text x="92" y="47">Fahrer / UI</text>
+              <text x="267" y="47">Security / API</text>
+              <text x="442" y="47">BookingService</text>
+              <text x="617" y="47">Repositories</text>
+              <text x="797" y="47">PostgreSQL</text>
+            </g>
+            <g stroke="#9aaab3" stroke-dasharray="5 5">
+              <path d="M92 64V560"/><path d="M267 64V560"/><path d="M442 64V560"/>
+              <path d="M617 64V560"/><path d="M797 64V560"/>
+            </g>
+          </g>
+          <g stroke="#145a78" stroke-width="2" fill="none" marker-end="url(#seqArrow)">
+            <path d="M92 105H267"/><path d="M267 150H442"/>
+            <path d="M442 195H617"/><path d="M617 240H797"/>
+            <path d="M442 300H617"/><path d="M617 345H797"/>
+            <path d="M442 395H617"/><path d="M442 440H617"/>
+            <path d="M797 485H442"/><path d="M442 525H267"/>
+            <path d="M267 555H92"/>
+          </g>
+          <g font-family="Arial" font-size="13" fill="#17212b">
+            <text x="105" y="96">POST complete + Endkilometer</text>
+            <text x="280" y="141">JWT prüfen; Benutzer bestimmen</text>
+            <text x="455" y="186">complete(id, Daten, Benutzer)</text>
+            <text x="630" y="231">Buchung nach ID + Besitzer sperren</text>
+            <text x="455" y="291">Status, Zeitraum, Kilometer prüfen</text>
+            <text x="630" y="336">Fahrzeug sperren und laden</text>
+            <text x="455" y="386">TripRecord in Buchung speichern</text>
+            <text x="455" y="431">Fahrzeugstand + Buchungsstatus ändern</text>
+            <text x="665" y="476">COMMIT</text>
+            <text x="280" y="516">200 + Fahrt zurückgeben</text>
+            <text x="105" y="546">Aktualisierte Historie anzeigen</text>
+          </g>
+          <rect x="330" y="565" width="390" height="28" rx="5" fill="#fff3df" stroke="#d99a32"/>
+          <text x="525" y="584" font-family="Arial" font-size="13" text-anchor="middle" fill="#674b1b">
+            Bei Regel- oder Datenbankfehler: ROLLBACK; Antwort 404 oder 409
+          </text>
+        </svg>
+      </div>
+      <p>Die Besitzprüfung ist Teil der Datenbankabfrage. Findet der Server keine
+        Buchung für diese Benutzer-ID, antwortet er mit 404. Erst nach allen
+        Prüfungen werden der eingebettete TripRecord und der neue Fahrzeugstand
+        in der Buchung committet. Ein Fehler innerhalb der
+        Service-Transaktion rollt alle Änderungen zurück.</p>
+    </section>
+
+    <section class="chapter" id="security">
+      <h2>4. Sicherheitskonzept</h2>
+      <h3>Anmeldung und Rollen</h3>
+      <ul>
+        <li>Passwörter werden vor dem Speichern mit BCrypt gehasht.</li>
+        <li>Login gibt ein signiertes JWT mit Benutzername und Rolle zurück;
+          geschützte API-Aufrufe benötigen das Token.</li>
+        <li>Der Server weist geschützte Funktionen den Rollen DRIVER oder ADMIN
+          zu. Fahrzeugmutationen sind ADMIN vorbehalten.</li>
+        <li>Der Client kann bei der Registrierung keine Rolle festlegen.</li>
+      </ul>
+      <h3>Eigene Daten und Fehler</h3>
+      <p>Buchungen und Fahrten werden anhand des JWT-Benutzers gefiltert.
+        Abschlüsse suchen die Buchung mit ID und Besitzer gemeinsam, damit
+        fremde IDs keine fremden Daten offenlegen. Fehlende Anmeldung liefert
+        401, fehlende Rolle 403, fremde/nicht vorhandene Buchung 404 und
+        konkurrierende oder doppelte Daten 409.</p>
+      <h3>Geheimnisse und Grenzen</h3>
+      <p>Das gemeinsame Passwort der lokalen Testkonten steht nur in der
+        ignorierten Datei <code>backend/secrets.properties</code>. Das
+        DB-Passwort in Compose und Spring-Konfiguration ist ausschliesslich ein
+        lokales Entwicklungsgeheimnis. Der JWT-Schlüssel wird beim Start
+        erzeugt; deshalb werden bestehende Tokens nach einem Backend-Neustart
+        ungültig. HTTPS und Rate-Limiting sind nicht Teil dieser
+        Schulumgebung.</p>
+    </section>
+
+    <section class="chapter" id="tests">
+      <h2>5. Testspezifikation</h2>
+      <p class="lead">Tests prüfen Rollen, fremde Daten, Transaktionsregeln,
+        gleichzeitige Änderungen und die Oberfläche.</p>
+      <table>
+        <thead><tr><th>Test</th><th>Prüft</th><th>Erwartung</th></tr></thead>
+        <tbody>
+          <tr><td>SecurityAccessTest</td><td>Keine Anmeldung; Fahrer bei Admin-Aktion; doppeltes Kontrollschild</td><td>401, 403 und 409</td></tr>
+          <tr><td>BookingServiceTest</td><td>Fremde Buchung, ungültige Kilometer und Buchungskollision</td><td>404/409; keine unerlaubte Änderung</td></tr>
+          <tr><td>BookingServiceTest</td><td>Gültiger Fahrtabschluss</td><td>TripRecord, Status und Kilometerstand aktualisiert</td></tr>
+          <tr><td>BookingTransactionTest</td><td>Erfolg und simulierter Speicherfehler</td><td>Historie/Rangliste aktualisiert; Fehler rollt Daten zurück</td></tr>
+          <tr><td>CarServiceTest</td><td>Veraltete Fahrzeugversion</td><td>409; Update wird nicht gespeichert</td></tr>
+          <tr><td>RegisterConflictTest</td><td>Zwei gleichzeitige Registrierungen</td><td>201 und 409</td></tr>
+          <tr><td>Frontend Vitest</td><td>API-Anfragen und Anmeldung</td><td>Alle Frontendtests bestehen</td></tr>
+        </tbody>
+      </table>
+      <p>Backend-Tests starten mit <code>.\mvnw.cmd test</code> im Ordner
+        <code>backend</code>; für Integrationstests muss PostgreSQL laufen.
+        Frontend-Prüfungen sind <code>npm test</code>,
+        <code>npm run lint</code> und <code>npm run build</code> im Ordner
+        <code>frontend</code>. Die Anleitung und Einrichtung stehen in der
+        Root-README.</p>
+    </section>
+
+    <section class="chapter" id="ai">
+      <h2>6. Hilfen und KI</h2>
+      <h3>Eingesetzte Hilfe</h3>
+      <p>GitHub Copilot wurde bei der Prüfung und Überarbeitung der
+        DriveHub-Konfiguration, bei fokussierten Tests sowie beim Entwurf dieser
+        Dokumentation eingesetzt. Änderungen wurden mit Backend-Tests,
+        Frontend-Tests, Lint und Produktionsbuild überprüft.</p>
+      <h3>Verantwortung und Nachvollziehbarkeit</h3>
+      <p>Das Projektteam bleibt für Code und Dokumentation verantwortlich.
+        KI-Ausgaben sind Vorschläge und müssen fachlich geprüft werden. Das Team
+        ergänzt vor der Abgabe weitere tatsächlich verwendete Hilfen,
+        Quellenangaben und allfällige KI-Nutzung aus der gemeinsamen
+        Projektarbeit.</p>
+      <p class="note">Diese Dokumentation beschreibt den im Repository
+        vorhandenen Stand. Vor Abgabe sollen Teamangaben und zusätzliche Quellen
+        ergänzt und die PDF nach jeder relevanten Änderung neu erzeugt werden.</p>
+    </section>
+  </main>
+</body>
+</html>

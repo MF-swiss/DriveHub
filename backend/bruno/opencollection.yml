@@ -1,0 +1,14 @@
+opencollection: 1.0.0
+
+info:
+  name: DriveHub API
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+request:
+  auth:
+    type: bearer
+    token: "{{token}}"
