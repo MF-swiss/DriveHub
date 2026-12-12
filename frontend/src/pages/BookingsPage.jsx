@@ -143,10 +143,10 @@ function BookingsPage() {
   }
 
   async function cancelBooking(booking) {
-  setError("");
-  setNotice("");
-  try {
-    const response = await apiFetch(`/bookings/${booking.id}/cancel`, { method: "POST" });
+    setError("");
+    setNotice("");
+    try {
+      const response = await apiFetch(`/bookings/${booking.id}/cancel`, { method: "POST" });
       if (!response.ok) throw new Error(await responseMessage(response));
       setNotice("Buchung wurde storniert.");
       await loadData();
@@ -214,7 +214,7 @@ function BookingsPage() {
                   >
                     Fahrt abschliessen
                   </button>
-                  ) : booking.status === "CANCELLED" ? (
+                ) : booking.status === "CANCELLED" ? (
                   <span className="badge badge-danger">Storniert</span>
                 ) : <span className="badge badge-success">Abgeschlossen</span>}
               </li>
@@ -222,7 +222,7 @@ function BookingsPage() {
           </ul>
         )}
       </section>
-            {isAdmin && (
+      {isAdmin && (
         <section>
           <h2>Alle Buchungen</h2>
           {allBookings.length === 0 ? (
