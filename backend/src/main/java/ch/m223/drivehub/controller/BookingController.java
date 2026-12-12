@@ -38,6 +38,11 @@ public class BookingController {
     public List<BookingDTO> getAll() {
         return bookingService.getAllBookings();
     }
+    
+    @PostMapping("/{id}/cancel")
+    public BookingDTO cancel(@PathVariable Long id) {
+        return bookingService.cancel(id);
+    }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
