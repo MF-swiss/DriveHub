@@ -6,7 +6,7 @@ http:
     data: |-
       {
         "username": "admin",
-        "password": "{{process.env.QUIZ_PASSWORD}}"
+        "password": "{{process.env.DRIVEHUB_TEST_PASSWORD}}"
       }
 
 runtime:

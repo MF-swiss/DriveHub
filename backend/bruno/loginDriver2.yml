@@ -1,0 +1,15 @@
+http:
+  method: POST
+  url: http://localhost:8080/api/auth/login
+  body:
+    type: json
+    data: |-
+      {
+        "username": "driver2",
+        "password": "{{process.env.DRIVEHUB_TEST_PASSWORD}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("tokenDriver2", res.body.token);
