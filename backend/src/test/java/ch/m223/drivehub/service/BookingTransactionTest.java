@@ -20,6 +20,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
@@ -41,6 +42,7 @@ class BookingTransactionTest {
     private String username;
     private Long carId;
     private Long bookingId;
+    private Long cancellableBookingId;
 
     @BeforeEach
     void createBooking() {
@@ -58,6 +60,9 @@ class BookingTransactionTest {
     void deleteBooking() {
         if (bookingId != null) {
             bookingRepository.deleteById(bookingId);
+        }
+        if (cancellableBookingId != null) {
+            bookingRepository.deleteById(cancellableBookingId);
         }
         if (carId != null) {
             carRepository.deleteById(carId);
@@ -95,5 +100,18 @@ class BookingTransactionTest {
                 .findFirst().orElseThrow();
         assertEquals(1L, rankingEntry.completedTrips());
         assertEquals(125L, rankingEntry.totalKilometers());
+    }
+
+    @Test
+    void cancellingFutureBookingReleasesItsTimeSlot() {
+        LocalDateTime start = LocalDateTime.now().plusHours(2);
+        LocalDateTime end = start.plusHours(1);
+        AppUser driver = appUserRepository.findByUsername(username).orElseThrow();
+        Car car = carRepository.findById(carId).orElseThrow();
+        CarBooking futureBooking = bookingRepository.save(new CarBooking(car, driver, start, end));
+        cancellableBookingId = futureBooking.getId();
+
+        assertEquals("CANCELLED", bookingService.cancel(cancellableBookingId).status());
+        assertFalse(bookingRepository.existsOverlappingBooking(carId, end, start));
     }
 }

@@ -27,6 +27,8 @@ public class CarBooking {
     private LocalDateTime scheduledStart;
     private LocalDateTime scheduledEnd;
 
+    private Boolean cancelled = false;
+
     @Embedded
     private TripRecord tripRecord;
 
@@ -64,11 +66,19 @@ public class CarBooking {
         return tripRecord == null ? BookingStatus.BOOKED : BookingStatus.COMPLETED;
     }
 
+    public boolean isCancelled() {
+        return Boolean.TRUE.equals(cancelled);
+    }
+
     public TripRecord getTripRecord() {
         return tripRecord;
     }
 
     public void complete(Instant recordedAt, long startMileage, long endMileage) {
         this.tripRecord = new TripRecord(recordedAt, startMileage, endMileage);
+    }
+
+    public void cancel() {
+        this.cancelled = true;
     }
 }

@@ -208,7 +208,7 @@ function BookingsPage() {
               {allBookings.map((booking) => (
                 <li key={booking.id}>
                   <span className="title">
-                    <strong>{booking.driverUsername} · {booking.car.make} {booking.car.model}</strong>
+                    <strong>{booking.driver} · {booking.car.make} {booking.car.model}</strong>
                     <small>{booking.car.licensePlate} · {new Date(booking.scheduledStart).toLocaleString("de-CH")} – {new Date(booking.scheduledEnd).toLocaleString("de-CH")}</small>
                   </span>
                   <span className="badge">{booking.status}</span>

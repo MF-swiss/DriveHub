@@ -4,9 +4,9 @@ import java.time.LocalDateTime;
 
 public record BookingDTO(
         Long id,
+        String driver,
         CarDTO car,
         LocalDateTime scheduledStart,
         LocalDateTime scheduledEnd,
-        String status,
-        String driverUsername) {
+        String status) {
 }
