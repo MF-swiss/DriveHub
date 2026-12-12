@@ -1,10 +1,9 @@
 # Klassendiagramm
 
-Stand nach 06B.
+Zentrale fachliche Klassen von DriveHub.
 
 ```mermaid
 classDiagram
-
 class AppUser {
     Long id
     String username
@@ -13,98 +12,41 @@ class AppUser {
 }
 
 class Role {
-    PLAYER
+    DRIVER
     ADMIN
 }
 
-class PlayerStats {
+class Car {
     Long id
-    int gamesPlayed
-    int bestScore
-    int totalScore
-    addGame(score)
-    recalculate(games)
-}
-
-class Category {
-    Long id
-    String name
-}
-
-class Question {
-    Long id
-    String text
-    List<String> answers
-    String correct
+    String make
+    String model
+    String licensePlate
+    long mileage
+    boolean active
     Long version
 }
 
-class GameSession {
+class CarBooking {
     Long id
-    Instant playedAt
-    int score
-    int total
+    LocalDateTime scheduledStart
+    LocalDateTime scheduledEnd
+    TripRecord tripRecord
 }
 
-class GameAnswer {
-    Long id
-    String chosen
-    boolean correct
+class TripRecord {
+    Instant recordedAt
+    long startMileage
+    long endMileage
 }
 
 AppUser --> Role
-AppUser "1" --> "1" PlayerStats
-
-Category "1" --> "*" Question
-
-AppUser "1" --> "*" GameSession
-
-GameSession "1" --> "*" GameAnswer
-Question "1" --> "*" GameAnswer
+AppUser "1" --> "*" CarBooking : books
+Car "1" --> "*" CarBooking
+CarBooking *-- "0..1" TripRecord : embedded on completion
 ```
 
-## Änderungen seit 04A
-
-### AppUser
-
-Neu hinzugekommen:
-
-- passwordHash
-- role
-
-### Role
-
-Neue Enumeration:
-
-- PLAYER
-- ADMIN
-
-### Category
-
-Neue Entität:
-
-- id
-- name
-
-Eine Kategorie besitzt mehrere Fragen.
-
-### Question
-
-Neu hinzugekommen:
-
-- answers
-- version
-
-Die Version wird für Optimistic Locking verwendet.
-
-### PlayerStats
-
-Neu:
-
-- recalculate(games)
-
-Seit 06A besitzt jede registrierte Person automatisch genau eine Statistik.
-
-### GameSession und GameAnswer
-
-Eine Spielrunde besitzt mehrere Antworten. Jede Antwort gehört zu genau einer Frage und genau einer Spielrunde.
+`Car.version` schützt Admin-Änderungen vor dem Überschreiben veralteter Daten.
+DriveHub verwendet drei JPA-Entities: `AppUser`, `Car` und `CarBooking`.
+`TripRecord` ist ein eingebetteter Wert in einer abgeschlossenen Buchung, keine
+zusätzliche Entity. In derselben Datenbanktransaktion wird der neue
+Kilometerstand des `Car` gespeichert.
