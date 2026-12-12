@@ -1,14 +1,20 @@
-# WissensQuiz, Frontend
+# DriveHub Frontend
 
-Ein Quiz mit React und Vite. Die Fragen kommen vom Backend im Ordner `backend` daneben. Die Adresse `http://localhost:8080/api` steht in `src/api.js`.
+Das Frontend verwendet React und Vite; die API-Adresse ist
+`http://localhost:8080/api`. Die vollständige Startanleitung für Datenbank,
+Backend und Frontend steht in der [Root-README](../README.md).
 
-## Starten
+## Entwicklung
 
-1. Docker Desktop läuft, und das Backend ist gestartet.
-2. `npm install` holt alle Pakete.
-3. `npm run dev` startet die App auf http://localhost:5173.
+```powershell
+npm ci
+npm run dev
+```
 
 ## Prüfen
 
-- `npm test` lässt die Tests mit Vitest laufen.
-- `npm run lint` prüft den Code mit ESLint.
+```powershell
+npm test
+npm run lint
+npm run build
+```

@@ -1,16 +1,25 @@
 import { Link } from "react-router";
+import { useAuth } from "../auth/useAuth";
 
 function StartPage() {
+  const { auth } = useAuth();
+
   return (
     <section>
-      <h1>Teste dein Wissen</h1>
+      <p className="badge badge-accent">Fahrzeugverwaltung</p>
+      <h1>Willkommen bei DriveHub</h1>
       <p className="muted">
-        Eine Frage nach der anderen. Am Schluss siehst du, wie viele du richtig
-        hast.
+        Fahrzeuge buchen, Fahrten protokollieren und Kilometerstände zentral
+        verwalten.
       </p>
-      <Link className="btn btn-primary" to="/quiz">
-        Quiz starten
-      </Link>
+      {auth ? (
+        <div className="row">
+          <Link className="btn btn-primary" to="/vehicles">Fahrzeuge ansehen</Link>
+          <Link className="btn" to="/bookings">Fahrt buchen</Link>
+        </div>
+      ) : (
+        <Link className="btn btn-primary" to="/login">Anmelden</Link>
+      )}
     </section>
   );
 }

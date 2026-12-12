@@ -4,7 +4,7 @@ function AppFooter() {
   return (
     <footer>
       <div className="row">
-        <span className="muted">Modul 223</span>
+        <span className="muted">DriveHub · Fahrzeugverwaltung</span>
         <span className="spacer"></span>
         <span className="muted">{year}</span>
       </div>

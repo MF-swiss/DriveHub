@@ -1,69 +1,51 @@
 import { useEffect, useState } from "react";
-
 import { apiFetch } from "../api";
 
 function LeaderboardPage() {
-  const [entries, setEntries] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState(null);
+  const [drivers, setDrivers] = useState([]);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function loadLeaderboard() {
-      try {
-        const response = await apiFetch("/leaderboard");
-
+    apiFetch("/trips/leaderboard")
+      .then(async (response) => {
         if (!response.ok) {
-          throw new Error(`Status ${response.status}`);
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.message || `Status ${response.status}`);
         }
-
-        setEntries(await response.json());
-      } catch (err) {
-        setError(err.message);
-      }
-
-      setIsLoading(false);
-    }
-
-    loadLeaderboard();
+        setDrivers(await response.json());
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
   }, []);
 
-  if (isLoading) {
-    return <p className="loading">Rangliste wird geladen</p>;
-  }
-
-  if (error) {
-    return (
-      <p className="alert alert-error">
-        Die Rangliste konnte nicht geladen werden: {error}
-      </p>
-    );
-  }
-
   return (
-    <>
-      <h2>Rangliste</h2>
-
-      {entries.length === 0 ? (
-        <p className="empty">Noch keine Spiele vorhanden.</p>
+    <section>
+      <h1>Fahrer-Rangliste</h1>
+      <p className="muted">Sortiert nach insgesamt gefahrenen Kilometern.</p>
+      {error && <p className="alert alert-error">{error}</p>}
+      {loading ? <p className="loading">Rangliste wird geladen …</p> : drivers.length === 0 ? (
+        <p className="empty">Die Rangliste erscheint nach den ersten Fahrten.</p>
       ) : (
-        <ol className="list">
-          {entries.map((entry, index) => (
-            <li key={entry.username}>
-              <span className="rank">{index + 1}</span>
-
-              <span className="title">
-                {entry.username}
-                <small>{entry.gamesPlayed} Spiele</small>
-              </span>
-
-              <span className="badge badge-accent">
-                {entry.bestScore} Punkte
-              </span>
-            </li>
-          ))}
-        </ol>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Rang</th><th>Fahrer</th><th>Abgeschlossene Fahrten</th><th>Gefahrene Kilometer</th></tr>
+            </thead>
+            <tbody>
+              {drivers.map((driver, index) => (
+                <tr key={driver.username}>
+                  <td className="rank">{index + 1}</td>
+                  <td>{driver.username}</td>
+                  <td className="number">{driver.completedTrips}</td>
+                  <td className="number">{driver.totalKilometers.toLocaleString("de-CH")} km</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
-    </>
+    </section>
   );
 }
 

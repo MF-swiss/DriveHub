@@ -4,28 +4,16 @@ import { useAuth } from "../auth/useAuth";
 function Navigation() {
   const { auth, logout } = useAuth();
 
-  const isAdmin = auth?.role === "ADMIN";
-
   return (
     <nav>
-      <NavLink to="/">Start</NavLink>
-      <NavLink to="/quiz">Quiz</NavLink>
-      <NavLink to="/questions">Fragen</NavLink>
-
-      {isAdmin && (
-        <NavLink to="/questions/new">
-          Neue Frage
-        </NavLink>
-      )}
-
       {auth ? (
         <>
+          <NavLink to="/">Übersicht</NavLink>
+          <NavLink to="/vehicles">Fahrzeuge</NavLink>
+          <NavLink to="/bookings">Buchungen</NavLink>
+          <NavLink to="/history">Fahrten</NavLink>
           <NavLink to="/leaderboard">
-            Rangliste
-          </NavLink>
-
-          <NavLink to="/profile">
-            Mein Profil
+            Fahrer-Rangliste
           </NavLink>
 
           <span className="muted">
@@ -41,6 +29,7 @@ function Navigation() {
         </>
       ) : (
         <>
+          <NavLink to="/">Start</NavLink>
           <NavLink to="/login">
             Login
           </NavLink>

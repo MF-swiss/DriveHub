@@ -1,26 +1,4 @@
-/* =================================================================
-   Quiz UI, one stylesheet for the quiz app in the modules 294, 295 and 223.
-   TV quiz studio look: near black with blue and violet light, warm amber
-   highlights, angled panels like the answer boards on a show.
-
-   How to use it:
-     1. Copy this file to src/quiz-ui.css and import it once in src/main.jsx:
-          import "./quiz-ui.css";
-     2. Write plain HTML tags. header, nav, main, section, form, input,
-        button, table and ul are styled already.
-     3. Six classes carry the rest:
-          answers    around the answer buttons of a question
-          question   the question text
-          score      a small label with a number
-          stats      around the boxes with the numbers of a round
-          list       a ul that is a list of records, not running text
-          badge      category, difficulty, role
-        Everything else is optional. The full list is in README.md.
-
-   Everything is plain CSS. No framework, no build step, no npm package.
-   Colours, spacing and type live in the tokens below. Change a token and
-   the whole app follows.
-   ================================================================= */
+/* DriveHub vehicle management UI. */
 
 /* --- tokens ----------------------------------------------------- */
 :root {
@@ -219,120 +197,23 @@ section::before,
 .muted { color: var(--text-muted); }
 .center { text-align: center; }
 
-/* --- quiz: question and answers ---------------------------------- */
-.question {
-  font-family: var(--font-display);
-  font-size: clamp(21px, 3vw, 27px);
-  line-height: 1.25;
-  margin: 6px 0 22px;
+.vehicle-grid,
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
 }
 
-.answers { display: grid; gap: 12px; margin: 0 0 22px; }
-
-/* The angled panel of a TV quiz board. Every button inside .answers gets
-   it, so the buttons themselves need no class. */
-.answers > button,
-.answer {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  font-family: var(--font-body);
-  font-size: 16px;
-  font-weight: 400;
-  color: var(--text);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  border: 0;
-  border-radius: 0;
-  padding: 16px 20px;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  box-shadow: inset 0 0 0 1px var(--border);
-  transition: background var(--speed), box-shadow var(--speed), transform var(--speed);
-}
-.answers > button:hover:not(:disabled),
-.answer:hover:not(:disabled) {
-  background: linear-gradient(180deg, var(--surface-3), var(--surface-2));
-  box-shadow: inset 0 0 0 1px var(--accent), var(--glow-blue);
-}
-.answers > button:focus-visible,
-.answer:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent-bright); }
-.answers > button::before,
-.answer::before {
-  content: attr(data-letter);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-  color: var(--amber);
-  min-width: 1.3em;
-  text-shadow: 0 0 14px rgba(255, 166, 61, .5);
-}
-.answers > button.correct,
-.answer.correct {
-  background: linear-gradient(180deg, rgba(36, 209, 139, .30), rgba(36, 209, 139, .12));
-  box-shadow: inset 0 0 0 1px var(--success), 0 0 26px rgba(36, 209, 139, .35);
-  animation: pop .25s ease-out;
-}
-.answers > button.correct::before,
-.answer.correct::before { content: "\2713"; color: var(--success); text-shadow: 0 0 14px rgba(36, 209, 139, .6); }
-.answers > button.wrong,
-.answer.wrong {
-  background: linear-gradient(180deg, rgba(255, 77, 109, .28), rgba(255, 77, 109, .10));
-  box-shadow: inset 0 0 0 1px var(--danger);
-}
-.answers > button.wrong::before,
-.answer.wrong::before { content: "\2715"; color: var(--danger); }
-.answers > button:disabled,
-.answer:disabled { cursor: default; }
-.answers > button:disabled:not(.correct):not(.wrong),
-.answer:disabled:not(.correct):not(.wrong) { opacity: .45; }
-
-@keyframes pop { from { transform: scale(.985); } to { transform: scale(1); } }
-
-/* --- progress and score ------------------------------------------ */
-.progress {
-  height: 8px;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--border);
-  border-radius: 20px;
-  overflow: hidden;
-}
-.progress > div {
-  height: 100%;
-  width: 0;
-  background: linear-gradient(90deg, var(--violet), var(--accent), var(--accent-bright));
-  box-shadow: var(--glow-blue);
-  transition: width .35s ease;
-}
-
-.score {
-  font-family: var(--font-display);
-  font-size: 15px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-.score b { color: var(--gold); font-size: 21px; text-shadow: var(--glow-amber); }
-
-.stats { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 0 0 22px; }
-.stats > div,
-.stat {
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  box-shadow: inset 0 0 0 1px var(--border);
+.vehicle-card {
+  padding: 18px;
+  border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
 }
-.stats > div > b,
-.stat b {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 32px;
-  line-height: 1.1;
-  color: var(--accent-bright);
-  text-shadow: var(--glow-blue);
-}
-.stats > div > span,
-.stat span { color: var(--text-muted); font-size: 14px; }
+
+.vehicle-card h2 { margin: 0; font-size: 20px; }
+.vehicle-mileage { color: var(--accent-bright); font-size: 22px; font-weight: 700; }
+.table-scroll { overflow-x: auto; }
 
 /* --- badges ------------------------------------------------------ */
 .badge {
@@ -414,8 +295,6 @@ th {
   color: var(--text-muted);
 }
 tbody tr:hover { background: var(--surface-2); }
-tr.me { background: linear-gradient(90deg, rgba(61, 123, 255, .22), transparent); }
-tr.me td { color: var(--text); }
 td.rank { font-family: var(--font-display); font-size: 19px; color: var(--gold); width: 3em; text-shadow: var(--glow-amber); }
 td.number { text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -467,7 +346,6 @@ dialog::backdrop { background: rgba(2, 4, 10, .72); backdrop-filter: blur(2px); 
 @media (max-width: 600px) {
   main { padding: 20px 16px 60px; }
   .card { padding: 18px; }
-  .answers > button, .answer { padding: 14px 16px; --cut: 10px; }
   .row { gap: 8px; }
   .btn-lg { width: 100%; }
 }
