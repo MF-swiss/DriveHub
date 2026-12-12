@@ -4,7 +4,7 @@ function AppHeader() {
   return (
     <header>
       <div className="row">
-        <span className="brand">Wissens<span>Quiz</span></span>
+        <span className="brand">Drive<span>Hub</span></span>
         <span className="spacer"></span>
         <Navigation />
       </div>

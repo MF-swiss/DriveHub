@@ -50,7 +50,7 @@ function RegisterPage() {
       }
       const data = await loginResponse.json();
       login(data);
-      navigate("/questions");
+      navigate("/vehicles");
     } catch (err) {
       setError(`Die Registrierung hat nicht geklappt: ${err.message}`);
     }

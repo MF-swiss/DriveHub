@@ -62,7 +62,7 @@ function LoginPage() {
 
       login(data);
 
-      navigate("/questions");
+      navigate("/vehicles");
     } catch (err) {
       setError(
         `Die Anmeldung hat nicht geklappt: ${err.message}`
