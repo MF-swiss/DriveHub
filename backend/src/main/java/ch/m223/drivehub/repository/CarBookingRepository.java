@@ -17,12 +17,20 @@ public interface CarBookingRepository extends JpaRepository<CarBooking, Long> {
             select case when count(b) > 0 then true else false end
             from CarBooking b
             where b.car.id = :carId and b.tripRecord is null
+                and (b.cancelled is null or b.cancelled = false)
                 and b.scheduledStart < :end and b.scheduledEnd > :start
             """)
     boolean existsOverlappingBooking(
             @Param("carId") Long carId,
             @Param("end") LocalDateTime end,
             @Param("start") LocalDateTime start);
+
+    @Query("select b from CarBooking b order by b.scheduledStart desc")
+    List<CarBooking> findAllForAdmin();
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select b from CarBooking b where b.id = :id")
+    Optional<CarBooking> findForUpdateById(@Param("id") Long id);
 
     List<CarBooking> findByDriverUsernameOrderByScheduledStartDesc(String username);
 

@@ -62,11 +62,28 @@ public class BookingService {
                 .map(this::toDTO).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<BookingDTO> getAllBookings() {
+        return bookingRepository.findAllForAdmin().stream().map(this::toDTO).toList();
+    }
+
+    @Transactional
+    public BookingDTO cancel(Long bookingId) {
+        CarBooking booking = bookingRepository.findForUpdateById(bookingId)
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
+        if (booking.isCancelled() || booking.getStatus() != BookingStatus.BOOKED
+                || !booking.getScheduledStart().isAfter(LocalDateTime.now())) {
+            throw new BookingConflictException("Nur zukünftige, noch offene Buchungen können storniert werden.");
+        }
+        booking.cancel();
+        return toDTO(bookingRepository.save(booking));
+    }
+
     @Transactional
     public TripDTO complete(Long bookingId, TripCompletionDTO form, String username) {
         CarBooking booking = bookingRepository.findForUpdateByIdAndDriverUsername(bookingId, username)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
-        if (booking.getStatus() != BookingStatus.BOOKED) {
+        if (booking.isCancelled() || booking.getStatus() != BookingStatus.BOOKED) {
             throw new BookingConflictException("Diese Buchung wurde bereits abgeschlossen.");
         }
         if (LocalDateTime.now().isBefore(booking.getScheduledStart())) {
@@ -103,8 +120,9 @@ public class BookingService {
         Car car = booking.getCar();
         CarDTO carDTO = new CarDTO(car.getId(), car.getMake(), car.getModel(), car.getLicensePlate(),
                 car.getMileage(), car.isActive(), car.getVersion());
-        return new BookingDTO(booking.getId(), carDTO, booking.getScheduledStart(), booking.getScheduledEnd(),
-                booking.getStatus().name());
+        return new BookingDTO(booking.getId(), booking.getDriver().getUsername(), carDTO,
+                booking.getScheduledStart(), booking.getScheduledEnd(),
+                booking.isCancelled() ? "CANCELLED" : booking.getStatus().name());
     }
 
     private TripDTO toTripDTO(CarBooking booking) {
