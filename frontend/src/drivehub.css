@@ -247,6 +247,7 @@ input, select, textarea {
   padding: 12px 14px;
   transition: border-color var(--speed), box-shadow var(--speed);
 }
+input[type="datetime-local"] { color-scheme: dark; }
 input::placeholder, textarea::placeholder { color: var(--text-dim); }
 input:focus, select:focus, textarea:focus {
   border-color: var(--accent);

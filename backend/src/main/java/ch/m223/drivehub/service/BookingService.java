@@ -1,5 +1,12 @@
 package ch.m223.drivehub.service;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import ch.m223.drivehub.dto.BookingDTO;
 import ch.m223.drivehub.dto.BookingFormDTO;
 import ch.m223.drivehub.dto.CarDTO;
@@ -16,11 +23,6 @@ import ch.m223.drivehub.model.CarBooking;
 import ch.m223.drivehub.repository.AppUserRepository;
 import ch.m223.drivehub.repository.CarBookingRepository;
 import ch.m223.drivehub.repository.CarRepository;
-import java.time.Instant;
-import java.time.LocalDateTime;
-import java.util.List;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class BookingService {
