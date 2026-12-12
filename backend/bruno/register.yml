@@ -6,6 +6,6 @@ http:
     data: |-
       {
         "username": "mia",
-        "password": "{{process.env.QUIZ_PASSWORD}}"
+        "password": "{{process.env.DRIVEHUB_TEST_PASSWORD}}"
       }
   auth: inherit

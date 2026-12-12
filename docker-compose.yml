@@ -1,15 +1,23 @@
+name: drivehub
+
 services:
   postgres:
     image: postgres:18
-    container_name: m223-postgres
+    restart: unless-stopped
     environment:
-      POSTGRES_USER: quizUser
-      POSTGRES_PASSWORD: quizPW
-      POSTGRES_DB: quizdb
+      POSTGRES_USER: drivehubuser
+      POSTGRES_PASSWORD: drivehubDbPw
+      POSTGRES_DB: drivehubdb
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - m223-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U drivehubuser -d drivehubdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
 volumes:
   m223-data:
+    name: drivehub_m223-data

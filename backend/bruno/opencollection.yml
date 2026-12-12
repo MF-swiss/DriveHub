@@ -1,7 +1,7 @@
 opencollection: 1.0.0
 
 info:
-  name: quiz-backend
+  name: DriveHub API
 bundled: false
 extensions:
   bruno:
