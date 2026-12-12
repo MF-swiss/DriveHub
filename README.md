@@ -70,6 +70,8 @@ npm run build
 
 Die Backend-Tests decken unter anderem 401, 403, fremde Buchungen,
 Versionskonflikte und gleichzeitige Registrierungen ab.
+Der aktuelle Backend-Testlauf umfasst 13 Tests; die Frontend-Suite umfasst
+drei API-/Autorisierungstests. Details stehen in `docs/test-spec.md`.
 
 ## Testkonten in Bruno
 
