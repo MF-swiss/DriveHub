@@ -214,6 +214,8 @@ function BookingsPage() {
                   >
                     Fahrt abschliessen
                   </button>
+                  ) : booking.status === "CANCELLED" ? (
+                  <span className="badge badge-danger">Storniert</span>
                 ) : <span className="badge badge-success">Abgeschlossen</span>}
               </li>
             ))}
