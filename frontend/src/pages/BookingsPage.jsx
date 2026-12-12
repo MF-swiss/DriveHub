@@ -30,14 +30,22 @@ function BookingsPage() {
   const [allBookings, setAllBookings] = useState([]);
 
   const loadAllBookings = useCallback(async () => {
-    if (!isAdmin) return;
+    if (!isAdmin) return null;
     const response = await apiFetch("/bookings/all");
     if (!response.ok) throw new Error(await responseMessage(response));
-    setAllBookings(await response.json());
+    return response.json();
   }, [isAdmin]);
 
   useEffect(() => {
-    loadAllBookings().catch((err) => setError(err.message));
+    let cancelled = false;
+    loadAllBookings()
+      .then((loadedBookings) => {
+        if (!cancelled && loadedBookings) setAllBookings(loadedBookings);
+      })
+      .catch((err) => {
+        if (!cancelled) setError(err.message);
+      });
+    return () => { cancelled = true; };
   }, [loadAllBookings]);
 
   const loadData = useCallback(async () => {
@@ -52,7 +60,8 @@ function BookingsPage() {
     setBookings(await bookingsResponse.json());
     setCarId((current) => current || String(availableCars[0]?.id || ""));
     setLoading(false);
-    await loadAllBookings();
+    const loadedBookings = await loadAllBookings();
+    if (loadedBookings) setAllBookings(loadedBookings);
   }, [loadAllBookings]);
 
   useEffect(() => {
