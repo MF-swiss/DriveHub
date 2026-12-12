@@ -19,34 +19,34 @@ describe("apiFetch", () => {
   });
 
   it("schickt das Token der angemeldeten Person mit", async () => {
-    loginAs("lea");
+    loginAs("driver1");
     const fakeFetch = serverAnswers(200);
 
-    await apiFetch("/games/mine");
+    await apiFetch("/trips/mine");
 
-    expect(fakeFetch).toHaveBeenCalledWith("http://localhost:8080/api/games/mine", {
-      headers: { Authorization: "Bearer token-von-lea" },
+    expect(fakeFetch).toHaveBeenCalledWith("http://localhost:8080/api/trips/mine", {
+      headers: { Authorization: "Bearer token-von-driver1" },
     });
   });
 
   it("meldet bei 401 ab", async () => {
-    loginAs("lea");
+    loginAs("driver1");
     serverAnswers(401);
     const logout = vi.fn();
     setUnauthorizedHandler(logout);
 
-    await apiFetch("/users/me");
+    await apiFetch("/trips/mine");
 
     expect(logout).toHaveBeenCalledTimes(1);
   });
 
   it("meldet bei 403 nicht ab", async () => {
-    loginAs("lea");
+    loginAs("driver1");
     serverAnswers(403);
     const logout = vi.fn();
     setUnauthorizedHandler(logout);
 
-    const response = await apiFetch("/users");
+    const response = await apiFetch("/cars/manage");
 
     expect(response.status).toBe(403);
     expect(logout).not.toHaveBeenCalled();
