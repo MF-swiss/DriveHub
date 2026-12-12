@@ -1,0 +1,11 @@
+.env
+.idea/
+*.iml
+*.ipr
+*.iws
+**/secrets.properties
+**/.env
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/dist-ssr/
