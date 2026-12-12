@@ -1,16 +1,16 @@
 # Sicherheitskonzept
 
-Wie die Quiz-App ihre Benutzer und deren Daten schützt, wogegen sie sich wehrt und was bewusst fehlt. Stand nach 06B.
+Wie DriveHub seine Benutzer und deren Daten schützt, wogegen es sich wehrt und was bewusst fehlt.
 
 ## Rollen und Rechte
 
-Wer was darf, steht in [permissions.md](permissions.md), für den Server und für die Oberfläche. Die Oberfläche blendet nur aus, entscheiden tut der Server. Die Tests F1 bis F4 in [test-spec.md](test-spec.md) belegen die Rechte.
+Wer was darf, steht in [permissions.md](permissions.md), für den Server und für die Oberfläche. Die Oberfläche blendet nur aus, entscheiden tut der Server. Die Rollen- und Zugriffsfälle sind in [test-spec.md](test-spec.md) festgehalten.
 
 | Wo der Server prüft | Was | Antwort |
 |---|---|---|
 | `SecurityConfig`, Filterkette | Token vorhanden und gültig | 401 oder 403 |
-| `@PreAuthorize` im `AppUserController` | Rolle ADMIN erforderlich | 403 |
-| `GameService.checkOwner` | Spielrunde gehört dem Benutzer oder ADMIN | 403 |
+| `@PreAuthorize` im `CarController` | Rolle ADMIN erforderlich | 403 |
+| `BookingService.complete` | Buchung gehört dem angemeldeten Benutzer | 404 |
 
 - Wer `ADMIN` wird: Der erste Benutzer kommt aus dem `DataSeeder`. Weitere Administratoren können mit direktem Datenbankzugriff gesetzt werden.
 - Wann eine geänderte Rolle gilt: Erst nach einer neuen Anmeldung mit einem neuen JWT.
@@ -20,7 +20,7 @@ Wer was darf, steht in [permissions.md](permissions.md), für den Server und fü
 - Gespeichert als: BCrypt-Hash
 - Erlaubt: Passwörter gemäss den Regeln in `RegisterRequest`
 - Was der Server nie zurückgibt: Passwort oder Passwort-Hash
-- Testbenutzer: `admin`, `lea` und `noah` mit dem Passwort aus `backend/secrets.properties`
+- Testbenutzer: `admin`, `driver1` und `driver2` mit dem Passwort aus `backend/secrets.properties`
 
 ## Das Token
 
@@ -44,7 +44,7 @@ Wer was darf, steht in [permissions.md](permissions.md), für den Server und fü
 |---|---|---|
 | Schlüssel für die Tokens | Nur im Speicher des Backends, neu bei jedem Start | nein |
 | Passwort der Testbenutzer | `backend/secrets.properties` und `backend/bruno/.env` | nein |
-| Passwort der Datenbank | `application.properties` | ja |
+| Lokales Entwicklungs-Passwort der Datenbank | `docker-compose.yml` und `application.properties` | ja |
 
 ## Bedrohungen und Gegenmassnahmen
 
@@ -54,14 +54,14 @@ Wer was darf, steht in [permissions.md](permissions.md), für den Server und fü
 | Herausfinden, welche Namen es gibt | Gleiche Fehlermeldung für beide Fälle | `AppUserService.login` | `login` mit `niemand` und falschem Passwort |
 | Ein gestohlenes Token | Nur Ablaufzeit begrenzt die Nutzung | JWT | Kopie nach Abmelden gibt 200 |
 | Die Rolle im Token ändern | Die Unterschrift stimmt nicht mehr | `SecurityConfig.jwtDecoder` | 401 mit Invalid Signature |
-| `"role": "ADMIN"` bei Registrierung | Rolle wird serverseitig gesetzt | `AppUserService.register` | `registerWithRole` |
-| Die Rolle im sessionStorage ändern | Server vertraut nur dem JWT | `SecurityConfig` | Speichern als lea gibt 403 |
+| `"role": "ADMIN"` bei Registrierung | Rolle wird serverseitig als DRIVER gesetzt | `AppUserService.register` | Registrierungs-API |
+| Die Rolle im sessionStorage ändern | Server vertraut nur dem JWT | `SecurityConfig` | Speichern als driver1 gibt 403 |
 | Eine Rolle, die in der Datenbank zurückgesetzt wird | Neues Login nötig | JWT | 04B / 05A |
-| Fremde Daten über eine Nummer in der Adresse | Besitzprüfung | `GameService.checkOwner` | `deleteGameAsLea` |
+| fremde Buchung über eine Nummer in der Adresse | Besitzprüfung beim Abschluss | `BookingService.complete` | Buchung eines anderen Fahrers |
 | SQL Injection | Parametrisierte JPA-Abfragen | Repositorys | `Sport' OR '1'='1` |
 | Die Prüfung im Browser umgehen | Serverseitige Validierung | DTOs und Controller | `registerInvalid` |
 | Zwei Registrierungen mit demselben Namen im selben Moment | UNIQUE-Constraint entscheidet | `AppUserService.register` | `RegisterConflictTest` |
-| Das Passwort der Testbenutzer im Repository | `secrets.properties` und `.env`, Git ignoriert beide | `DataSeeder` | Suche nach `quiz1234` |
+| Zugangsdaten versehentlich einchecken | lokale Geheimnisse liegen in ignorierten Dateien | `DataSeeder` | Git-Status und Secret-Scan |
 
 ## Was bewusst fehlt
 

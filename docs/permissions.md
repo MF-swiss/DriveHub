@@ -1,17 +1,26 @@
 # Berechtigungskonzept
 
-Wer darf was in der Quiz-App, Stand nach 02B. Geprüft mit Bruno als `admin`, als `lea` und ohne Token.
+Die Rollen `DRIVER` und `ADMIN` stehen im signierten JWT. Der Server prüft jede
+Berechtigung; das Ausblenden von Admin-Aktionen im Frontend ist nur eine
+zusätzliche Bedienhilfe.
 
-| Aktion | Anfrage | ADMIN | PLAYER | nicht angemeldet |
-|---|---|---|---|---|
-| Fragen und Kategorien lesen, Quiz spielen | `GET /api/questions`, `GET /api/categories` | ja | ja | ja |
-| Sich registrieren | `POST /api/auth/register` | ja | ja | ja |
-| Sich anmelden | `POST /api/auth/login` | ja | ja | ja |
-| Eine Frage erfassen | `POST /api/questions` | ja | nein, 403 | nein, 401 |
-| Eine Frage ändern | `PUT /api/questions/{id}` | ja | nein, 403 | nein, 401 |
-| Eine Frage löschen | `DELETE /api/questions/{id}` | ja | nein, 403 | nein, 401 |
-| Alle Benutzer sehen | `GET /api/users` | ja | nein, 403 | nein, 401 |
+| Aktion | Anfrage | Fahrer | Admin | Nicht angemeldet |
+|---|---|---:|---:|---:|
+| Registrieren / anmelden | `POST /api/auth/register`, `/api/auth/login` | ja | ja | ja |
+| Aktive Fahrzeuge ansehen | `GET /api/cars` | ja | ja | nein |
+| Gesamten Fahrzeugbestand ansehen | `GET /api/cars/manage` | nein, 403 | ja | nein, 401 |
+| Fahrzeug erfassen | `POST /api/cars` | nein, 403 | ja | nein, 401 |
+| Fahrzeug bearbeiten | `PUT /api/cars/{id}` | nein, 403 | ja | nein, 401 |
+| Fahrzeug deaktivieren | `DELETE /api/cars/{id}` | nein, 403 | ja | nein, 401 |
+| Fahrzeug wieder aktivieren | `POST /api/cars/{id}/activate` | nein, 403 | ja | nein, 401 |
+| Fahrzeug buchen | `POST /api/bookings` | ja | ja | nein, 401 |
+| Eigene Buchungen ansehen | `GET /api/bookings/mine` | ja | ja | nein, 401 |
+| Eigene Buchung abschliessen | `POST /api/bookings/{id}/complete` | nur eigene Buchung | nur eigene Buchung | nein, 401 |
+| Eigene Fahrten ansehen | `GET /api/trips/mine` | ja | ja | nein, 401 |
+| Fahrer-Rangliste ansehen | `GET /api/trips/leaderboard` | ja | ja | nein, 401 |
 
-Wo der Server prüft: die Regeln für `/api/questions` stehen in der `SecurityConfig`, `GET /api/users` schützt `@PreAuthorize` im `AppUserController`. Die Rolle steht im Token, vergeben hat sie der Server, nie der Body einer Anfrage.
-
-Wer `ADMIN` wird, entscheidet nicht die App: den ersten legt der `DataSeeder` an, weitere setzt jemand mit Zugriff auf die Datenbank von Hand, mit `UPDATE app_users SET role = 'ADMIN' WHERE username = '...';` in DBeaver.
+Bei der Registrierung vergibt der Server stets `DRIVER`; ein vom Client
+übermitteltes Rollenfeld wird nicht verwendet. `POST`, `PUT` und `DELETE` für
+Fahrzeuge sind zusätzlich serverseitig mit `hasRole('ADMIN')` geschützt.
+Die Startinstallation erzeugt einen Admin gemäss `DataSeeder`; weitere
+Administratoren benötigen eine bewusste Änderung der Rolle in der Datenbank.

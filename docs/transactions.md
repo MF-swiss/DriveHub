@@ -1,26 +1,34 @@
-# Transaktionen
+# Transaktionen und gleichzeitige Änderungen
 
-Welche Methoden der Quiz-App mehrere Schritte zusammenfassen, was bei einem Fehler passiert und wie sie sich gegen gleichzeitige Anfragen schützen. Stand nach 06A.
+DriveHub verwendet Spring-Transaktionen und JPA-Locks, damit zusammengehörige
+Schreibvorgänge gemeinsam erfolgreich sind oder gemeinsam zurückgerollt werden.
 
-## So arbeitet die Datenbank
+| Vorgang | Was zusammengehört | Schutz bei Parallelität |
+|---|---|---|
+| Fahrzeug bearbeiten | Marke, Modell, Kontrollschild und Kilometerstand | `@Version` und erwartete Version; ein veraltetes Update erhält HTTP 409 |
+| Fahrzeug buchen | Verfügbarkeit prüfen und Buchung speichern | `PESSIMISTIC_WRITE` auf dem Fahrzeug serialisiert Buchungen desselben Fahrzeugs |
+| Fahrt abschliessen | Fahrteintrag speichern, Kilometerstand erhöhen und Buchung abschliessen | `@Transactional`, Sperre auf Buchung und Fahrzeug; ein Fehler rollt alle Änderungen zurück |
+| Fahrer registrieren | Benutzer und Fahrerstamm-Daten speichern | Unique-Constraint auf Benutzername |
 
-- Isolationsstufe:
-- Methoden eines Repository:
-- Rollback:
-- Connection Pool:
-- Im Log sichtbar mit:
+## Fahrtabschluss
 
-## Methoden mit @Transactional
+`BookingService.complete` führt die Schritte in einer Datenbanktransaktion aus:
 
-| Methode | Was zusammengehört | Bei einem Fehler | Sperre |
-|---|---|---|---|
-| `AppUserService.register` | | | |
-| `GameService.saveGame` | | | |
-| `GameService.deleteGame` | | | |
+1. Buchung des angemeldeten Fahrers sperren und Status prüfen.
+2. Zugehöriges Fahrzeug sperren und den Startkilometerstand mit dem aktuellen
+   Datenbankstand vergleichen.
+3. Fahrteintrag anlegen.
+4. Fahrzeugkilometerstand auf den Endstand setzen.
+5. Buchung als abgeschlossen markieren.
 
-## Ohne @Transactional
+Schlägt ein Schritt fehl, wird die gesamte Transaktion zurückgerollt. Damit
+können weder eine Fahrt ohne Kilometerstandsänderung noch ein Kilometerstand
+ohne Fahrthistorie gespeichert werden.
 
-| Methode | Warum keine | Bei einem Fehler | Schutz |
-|---|---|---|---|
-| `QuestionService.updateQuestion` | | | |
-| `QuestionService.deleteQuestion` | | | |
+## Zwei Admins bearbeiten dasselbe Fahrzeug
+
+Beim Laden erhält jeder Admin die Versionsnummer des Fahrzeugs. Beim Speichern
+prüft der Service die gesendete Version; zusätzlich schützt JPA das Update mit
+`@Version` vor einem Rennen zwischen Prüfung und Commit. Der zweite veraltete
+Schreibversuch wird als HTTP 409 gemeldet und überschreibt die erste Änderung
+nicht. Danach muss der Admin den aktuellen Datensatz neu laden.
