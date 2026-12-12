@@ -1,0 +1,26 @@
+info:
+  name: updateUnknownQuestion
+  type: http
+  seq: 5
+
+http:
+  method: PUT
+  url: http://localhost:8080/api/questions/99
+  body:
+    type: json
+    data: |-
+      {
+        "category": "Sport",
+        "text": "Wie viele Minuten dauert ein Fussballspiel ohne Nachspielzeit?",
+        "answers": ["45", "80", "90", "120"],
+        "correct": "90",
+        "version": 0
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

@@ -1,0 +1,26 @@
+info:
+  name: updateQuestionInvalid
+  type: http
+  seq: 9
+
+http:
+  method: PUT
+  url: http://localhost:8080/api/questions/1
+  body:
+    type: json
+    data: |-
+      {
+        "category": "Technik",
+        "text": "",
+        "answers": ["Java", "JavaScript", "", "C#"],
+        "correct": "JavaScript",
+        "version": 0
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

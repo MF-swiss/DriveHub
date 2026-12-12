@@ -1,0 +1,15 @@
+http:
+  method: POST
+  url: http://localhost:8080/api/auth/login
+  body:
+    type: json
+    data: |-
+      {
+        "username": "lea",
+        "password": "{{process.env.QUIZ_PASSWORD}}"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("tokenLea", res.body.token);

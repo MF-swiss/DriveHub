@@ -1,0 +1,26 @@
+info:
+  name: createQuestion
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: http://localhost:8080/api/questions
+  body:
+    type: json
+    data: |-
+      {
+        "category": "Sport",
+        "text": "Wie viele Minuten dauert ein Fussballspiel ohne Nachspielzeit?",
+        "answers": ["45", "80", "90", "120"],
+        "correct": "90",
+        "version": 0
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false
