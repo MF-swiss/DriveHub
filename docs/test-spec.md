@@ -43,7 +43,7 @@ normalisiert.
 | TRIP-02 | Fahrer | Fehlerhafter oder veralteter Start- oder Endkilometerstand | HTTP 409, kein Teil der Fahrt wird gespeichert |
 | TRIP-03 | Fahrer | Eigene Historie aufrufen | Nur eigene Fahrten werden zurückgegeben |
 | RANK-01 | Fahrer | Rangliste nach mindestens zwei Fahrten laden | Fahrer sind nach gefahrenen Gesamtkilometern sortiert |
-| CANCEL-01 | Service | Zukünftige offene Buchung stornieren | Status wird auf `CANCELLED` gesetzt; der Zeitraum wird wieder frei |
+| CANCEL-01 | Admin | Zukünftige offene Buchung stornieren | Status wird auf `CANCELLED` gesetzt; der Zeitraum wird wieder frei |
 
 ## Sicherheits- und Fehlerfälle
 
@@ -64,6 +64,7 @@ normalisiert.
 | Test | Prüft | Erwartung | Deckt ab |
 |---|---|---|---|
 | `SecurityAccessTest` | Keine Anmeldung, Fahrer bei Admin-Aktion, doppeltes Kontrollschild | 401, 403 und 409 | AUTH-02 |
+| `BookingAccessTest` | Fahrer sieht nicht alle Buchungen oder kann nicht stornieren; Admin darf beide Aktionen | 403 für Fahrer, 200 für Admin | AUTH-02, CANCEL-01 |
 | `BookingServiceTest` | Fremde Buchung, ungültige Kilometer, Buchungskollision | 404 oder 409, keine unerlaubte Änderung | BOOK-02, BOOK-03, TRIP-02 |
 | `BookingServiceTest` | Gültiger Fahrtabschluss | `TripRecord`, Status und Kilometerstand aktualisiert | TRIP-01 |
 | `BookingTransactionTest` | Erfolg und simulierter Speicherfehler | Historie und Rangliste aktualisiert, bei Fehler Rollback | TRIP-01, TRIP-02, RANK-01 |
@@ -77,13 +78,13 @@ normalisiert.
 Mocks beziehungsweise einen MVC-Testkontext und benötigen keine eigenen
 Integrationdaten. `DriveHubBackendApplicationTests`,
 `BookingTransactionTest` und `RegisterConflictTest` starten die Anwendung
-bzw. verwenden PostgreSQL. Die Stornierungslogik ist in
-`BookingService.cancel(...)` und `BookingTransactionTest` abgedeckt; derzeit
-stellt kein Controller-Endpunkt diese Funktion der Oberfläche zur Verfügung.
+bzw. verwenden PostgreSQL. Die Stornierungslogik ist über
+`POST /api/bookings/{id}/cancel` erreichbar und in
+`BookingAccessTest` sowie `BookingTransactionTest` abgedeckt.
 
 ## Abnahmekriterien
 
-- `.\mvnw.cmd test` ist grün: 13 Backend-Tests, keine Fehler oder Fehlschläge.
+- `.\mvnw.cmd test` ist grün: 17 Backend-Tests, keine Fehler oder Fehlschläge.
 - `npm test` ist grün: drei Frontendtests.
 - `npm run lint` und `npm run build` laufen ohne Fehler.
 - Fehler kommen als 400, 401, 403, 404 oder 409 zurück, nie als 500.
