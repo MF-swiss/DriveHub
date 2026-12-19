@@ -2,7 +2,8 @@
 
 DriveHub ist eine Multi-User-Fahrzeugverwaltung mit Spring Boot, React und
 PostgreSQL. Fahrer buchen Fahrzeuge, schliessen Fahrten ab und sehen ihre
-eigene Fahrthistorie. Admins verwalten Fahrzeuge. Der Fahrtabschluss aktualisiert
+eigene Fahrthistorie. Admins verwalten Fahrzeuge, sehen alle Buchungen und
+stornieren zukünftige, offene Buchungen. Der Fahrtabschluss aktualisiert
 Fahrt, Buchung und Kilometerstand gemeinsam.
 
 ## Voraussetzungen
@@ -60,6 +61,17 @@ Schritte beschreiben die einmalige Einrichtung und den manuellen Start.
    Die Oberfläche ist unter <http://localhost:5173> verfügbar. Die API läuft
    unter <http://localhost:8080/api>; OpenAPI/Swagger ist unter
    <http://localhost:8080/swagger-ui.html> verfügbar.
+
+## Buchungen verwalten (nur Admins)
+
+| Aktion | Endpunkt |
+|---|---|
+| Alle Buchungen ansehen | `GET /api/bookings/all` |
+| Zukünftige, offene Buchung stornieren | `POST /api/bookings/{id}/cancel` |
+
+Fahrer erhalten bei beiden Endpunkten 403. Bereits begonnene, abgeschlossene
+oder stornierte Buchungen lassen sich nicht stornieren (409). Nach dem
+Stornieren ist der Zeitraum wieder frei.
 
 ## Tests
 
