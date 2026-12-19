@@ -13,6 +13,16 @@ Fahrt, Buchung und Kilometerstand gemeinsam.
 
 ## Lokal starten
 
+Nach der einmaligen Einrichtung kannst du PostgreSQL, Backend und Frontend
+gemeinsam aus dem Repository-Ordner starten:
+
+```powershell
+.\start.ps1
+```
+
+Das Skript öffnet Backend und Frontend in separaten Terminals. Die folgenden
+Schritte beschreiben die einmalige Einrichtung und den manuellen Start.
+
 1. Im Repository-Ordner PostgreSQL starten:
 
    ```powershell
